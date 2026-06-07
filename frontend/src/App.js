@@ -70,13 +70,15 @@ function App() {
 
   const fetchTasks = async () => {
 
-    const res = await axios.get(
-      "http://localhost:5000/tasks"
-    );
+  if(!user) return;
 
-    setTasks(res.data);
+  const res = await axios.get(
+    `http://localhost:5000/tasks/${user.id}`
+  );
 
-  };
+  setTasks(res.data);
+
+};
 
 
 
@@ -84,25 +86,26 @@ function App() {
   // ADD TASK
   // ======================
 
-  const addTask = async () => {
+ const addTask = async () => {
 
-    if (!title) return;
+  if (!title) return;
 
-    await axios.post(
-      "http://localhost:5000/tasks",
-      {
-        title,
-        status,
-      }
-    );
+  await axios.post(
+    "http://localhost:5000/tasks",
+    {
+      title,
+      status,
+      user_id: user.id,
+    }
+  );
 
-    setTitle("");
+  setTitle("");
 
-    setStatus("Pending");
+  setStatus("Pending");
 
-    fetchTasks();
+  fetchTasks();
 
-  };
+};
 
 
 
@@ -193,27 +196,31 @@ function App() {
 
   const login = async () => {
 
-    const res = await axios.post(
-      "http://localhost:5000/login",
-      {
-        email: loginEmail,
-        password: loginPassword,
-      }
+  const res = await axios.post(
+    "http://localhost:5000/login",
+    {
+      email: loginEmail,
+      password: loginPassword,
+    }
+  );
+
+  if (res.data.user) {
+
+    setUser(res.data.user);
+
+    const tasksRes = await axios.get(
+      `http://localhost:5000/tasks/${res.data.user.id}`
     );
 
-    if (res.data.user) {
+    setTasks(tasksRes.data);
 
-      setUser(res.data.user);
+  } else {
 
-      fetchTasks();
+    alert("Wrong Email or Password");
 
-    } else {
+  }
 
-      alert("Wrong Email or Password");
-
-    }
-
-  };
+};
 
 
 
@@ -221,11 +228,13 @@ function App() {
   // LOGOUT
   // ======================
 
-  const logout = () => {
+ const logout = () => {
 
-    setUser(null);
+  setUser(null);
 
-  };
+  setTasks([]);
+
+};
 
 
 

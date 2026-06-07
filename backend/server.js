@@ -109,28 +109,34 @@ app.post("/login",(req,res)=>{
   });
 
 });
-// GET ALL TASKS
+// ======================
+// GET USER TASKS
+// ======================
 
-app.get("/tasks", (req, res) => {
+app.get("/tasks/:userId", (req, res) => {
 
-  const sql = "SELECT * FROM tasks";
+  const sql =
+    "SELECT * FROM tasks WHERE user_id=?";
 
-  db.query(sql, (err, result) => {
+  db.query(
+    sql,
+    [req.params.userId],
+    (err, result) => {
 
-    if (err) {
+      if (err) {
 
-      res.send(err);
+        res.send(err);
 
-    } else {
+      } else {
 
-      res.send(result);
+        res.send(result);
+
+      }
 
     }
-
-  });
+  );
 
 });
-
 
 // ======================
 // ADD TASK
@@ -138,15 +144,22 @@ app.get("/tasks", (req, res) => {
 
 app.post("/tasks",(req,res)=>{
 
-  const {title,status} =
-    req.body;
+  const {
+    title,
+    status,
+    user_id
+  } = req.body;
 
   const sql =
-    "INSERT INTO tasks(title,status) VALUES (?,?)";
+    "INSERT INTO tasks(title,status,user_id) VALUES (?,?,?)";
 
   db.query(
     sql,
-    [title,status],
+    [
+      title,
+      status,
+      user_id
+    ],
     (err,result)=>{
 
       if(err){
